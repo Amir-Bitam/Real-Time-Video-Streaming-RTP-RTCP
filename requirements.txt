@@ -1,0 +1,6 @@
+# Dépendances Python d'analyse (cv2, NumPy, graphiques).
+# PyGObject + GStreamer sont des dépendances natives : voir docs/INSTALLATION.md.
+# Ne pas installer ces wheels dans un Python MSYS2 : utiliser pacman à la place.
+numpy>=1.24,<3
+opencv-python>=4.8,<5
+matplotlib>=3.7,<4

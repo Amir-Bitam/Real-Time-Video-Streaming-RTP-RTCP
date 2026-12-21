@@ -1,0 +1,4 @@
+run_id,role,elapsed_s,interval_s,mode,source,width,height,fps_target,bitrate_target_kbps,gop_max,buffer_ms,drop_target_percent,fps_actual,rtp_packets_total,rtp_bytes_total,rtp_kbps,encoded_bytes_total,encoded_kbps,rtcp_sent_total,rtcp_received_total,lost_packets_total,loss_interval_percent,jitter_ms,rtt_ms
+SYNTHETIC_DO_NOT_REPORT,receiver,1,1,local,test,640,480,30,1000,30,50,0,29,100,120000,960,,,0,0,,,2.0,
+SYNTHETIC_DO_NOT_REPORT,receiver,2,1,local,test,640,480,30,1000,30,50,0,29,200,240000,960,,,0,0,,,2.0,
+SYNTHETIC_DO_NOT_REPORT,receiver,3,1,local,test,640,480,30,1000,30,50,0,29,300,360000,960,,,0,0,,,2.0,
