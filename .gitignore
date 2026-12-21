@@ -4,6 +4,13 @@ __pycache__/
 venv/
 .vscode/
 .idea/
+*.log
+*.tmp
+*.temp
+*~
+logs/
+tmp/
+temp/
 results/*
 !results/.gitkeep
 *.pcap

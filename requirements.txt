@@ -1,6 +1,7 @@
 # Windows x64, CPython 3.12 standard. Le bundle fournit Gst, gi et les plugins.
 # Sous Linux, installer GStreamer avec le gestionnaire système (docs/INSTALLATION.md).
-gstreamer-bundle==1.28.9 ; sys_platform == "win32"
+-c constraints-windows.txt
+gstreamer-bundle ; sys_platform == "win32"
 
 # Analyse des images et des mesures
 numpy>=1.26,<3

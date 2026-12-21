@@ -1,0 +1,12 @@
+# Le bundle autorise des correctifs plus récents. Garder la version testée sur les deux PC.
+gstreamer-bundle==1.28.9 ; sys_platform == "win32"
+gstreamer-cli==1.28.9 ; sys_platform == "win32"
+gstreamer-ext-runtime==1.28.9 ; sys_platform == "win32"
+gstreamer-gtk==1.28.9 ; sys_platform == "win32"
+gstreamer-libs==1.28.9 ; sys_platform == "win32"
+gstreamer-plugins==1.28.9 ; sys_platform == "win32"
+gstreamer-plugins-gpl==1.28.9 ; sys_platform == "win32"
+gstreamer-plugins-gpl-restricted==1.28.9 ; sys_platform == "win32"
+gstreamer-plugins-libs==1.28.9 ; sys_platform == "win32"
+gstreamer-plugins-restricted==1.28.9 ; sys_platform == "win32"
+gstreamer-python==1.28.9 ; sys_platform == "win32"

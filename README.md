@@ -29,19 +29,24 @@ La démonstration finale nécessite deux PC et un câble Ethernet.
 
 ## Installation sous Windows
 
-Ouvrez PowerShell dans le dossier du projet. Les deux membres peuvent
-utiliser Python 3.12 x64 standard et un environnement virtuel local.
+Après avoir cloné le dépôt, ouvrez PowerShell à sa racine. Chaque membre
+crée son environnement local avec CPython 3.12 x64 standard.
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
 .\.venv\Scripts\python.exe check_env.py
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Sous Windows, `requirements.txt` inclut le bundle officiel GStreamer 1.28.9.
-Le programme de référence utilise directement son API Python. Sélectionnez
+Sous Windows, `python -m pip install -r requirements.txt` dans le venv
+lit automatiquement [constraints-windows.txt](constraints-windows.txt).
+Ce fichier fixe le bundle officiel et ses dix composants à la version
+1.28.9. Aucun fichier de `.vscode` n’est nécessaire.
+
+Dans VS Code, sélectionnez
 `.venv\Scripts\python.exe` dans VS Code. Dans les exemples ci-dessous,
 `python` désigne ce même interpréteur. Si le venv est inactif, remplacez
 `python` par `.\.venv\Scripts\python.exe` dans chaque terminal.

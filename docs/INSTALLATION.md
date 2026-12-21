@@ -2,9 +2,9 @@
 
 ## Windows x64 avec Python 3.12 et PowerShell
 
-Chaque membre installe sa propre copie du projet. Décompressez l'archive,
-ouvrez le dossier qui contient `requirements.txt` dans VS Code et lancez
-PowerShell dans ce dossier. Utilisez le Python 3.12 x64 standard de
+Chaque membre clone le dépôt sur son PC, ouvre sa racine dans VS Code
+et lance PowerShell dans ce dossier. Vérifiez que `requirements.txt` et
+`constraints-windows.txt` sont présents. Utilisez le Python 3.12 x64 standard de
 [python.org](https://www.python.org/downloads/windows/).
 
 ### 1. Créer l’environnement et installer les dépendances
@@ -21,13 +21,17 @@ Python 3.12, utilisez `python -m venv .venv` pour la première commande.
 Si vous aviez déjà un environnement créé avec un autre Python, conservez-le
 à part et créez un environnement vierge pour ce projet.
 
-Sous Windows, le fichier de dépendances installe le paquet officiel
-`gstreamer-bundle==1.28.9` avec l'interface Python `gi` et les plugins.
-Les deux postes partagent ainsi la même version de GStreamer. NumPy, OpenCV
-et Matplotlib servent aux analyses. MSYS2 et l'installateur système de
-GStreamer sont facultatifs pour cette méthode. Conservez vos autres
-installations séparées. Évitez de mélanger leurs DLL et plugins dans le
-même terminal.
+Une fois le venv activé, la commande `python -m pip install -r requirements.txt`
+suffit pour installer les dépendances. L’option `-c` dans `requirements.txt`
+charge automatiquement [constraints-windows.txt](../constraints-windows.txt).
+Sous Windows, ce fichier fixe les onze distributions GStreamer à 1.28.9,
+y compris le bundle, les bibliothèques, les plugins et les liaisons Python.
+Le bundle seul permettrait à pip de choisir des correctifs plus récents.
+NumPy, OpenCV et Matplotlib conservent leurs plages de versions.
+
+Le clone contient tout le nécessaire pour cette installation. Ne copiez
+ni `.venv` ni `.vscode` depuis l’autre PC. Évitez de mélanger les DLL
+du bundle avec celles d’une autre installation de GStreamer.
 
 ### 2. Sélectionner Python dans VS Code
 
@@ -90,7 +94,7 @@ et vérifier les deux pipelines avec `check_env.py`. Ne versionnez pas le dossie
 
 ## Ubuntu et Debian
 
-Le bundle pip Windows est ignoré sous Linux. Utilisez les paquets de votre
+Le bundle et ses contraintes Windows sont ignorés sous Linux. Utilisez les paquets de votre
 distribution pour GStreamer et son interface Python.
 
 ```sh
