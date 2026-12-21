@@ -1,11 +1,21 @@
 """Infrastructure GStreamer partagée : initialisation, bus et arrêt propre."""
+import os
+import sys
 import time
+from pathlib import Path
 
 from config import SAMPLE_SECONDS, Settings
 from metrics import MetricsLog
 
 
 def load_gst():
+    # Sous Windows, le bundle 1.28.9 omet le dossier de pxbackend-1.0.dll
+    # du PATH utilisé par GIO pour charger giolibproxy.
+    if sys.platform == "win32":
+        proxy = Path(sys.prefix) / "Lib/site-packages/gstreamer_plugins_libs/lib/libproxy"
+        if (proxy / "pxbackend-1.0.dll").is_file() and str(proxy) not in os.get_exec_path():
+            os.environ["PATH"] = str(proxy) + os.pathsep + os.environ.get("PATH", "")
+
     try:
         import gi
         gi.require_version("Gst", "1.0")
