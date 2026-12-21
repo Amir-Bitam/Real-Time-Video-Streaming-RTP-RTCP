@@ -27,17 +27,27 @@ Le flux vidéo est unidirectionnel ; RTCP circule dans les deux sens.
 Le mode local utilise 127.0.0.1 et une mire synthétique par défaut.
 La démonstration finale nécessite deux PC et un câble Ethernet.
 
-## Installation
+## Installation sous Windows
 
-Voir [INSTALLATION.md](docs/INSTALLATION.md) avant d'installer.
-GStreamer + PyGObject ne sont pas couverts par un simple pip install.
+Ouvrez PowerShell dans le dossier du projet. Les deux membres peuvent
+utiliser Python 3.12 x64 standard et un environnement virtuel local.
 
-Depuis la racine du projet, dans le même environnement Python que GStreamer :
-
-```sh
-python check_env.py
-python -m unittest discover -s tests -v
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe check_env.py
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
+
+Sous Windows, `requirements.txt` inclut le bundle officiel GStreamer 1.28.9.
+Le programme de référence utilise directement son API Python. Sélectionnez
+`.venv\Scripts\python.exe` dans VS Code. Dans les exemples ci-dessous,
+`python` désigne ce même interpréteur. Si le venv est inactif, remplacez
+`python` par `.\.venv\Scripts\python.exe` dans chaque terminal.
+
+Le [guide d'installation](docs/INSTALLATION.md) détaille les essais Windows,
+le dépannage et l'installation Ubuntu/Debian via les paquets système.
 
 ## Démarrer sans attendre son binôme
 
@@ -73,8 +83,7 @@ python receiver.py --duration 90 --run-id B_local
 python reference_peer.py sender --duration 60
 ```
 
-Les référence peers et les scripts étudiants ne doivent jamais jouer le
-même rôle simultanément sur un même PC (conflit de ports).
+Pour éviter les conflits de ports, lancez un seul programme par rôle sur chaque PC.
 Utiliser Ctrl+C pour une durée de 0 (continu) ou arrêter plus tôt.
 
 ## Test Ethernet (après implémentation)
@@ -85,7 +94,7 @@ Voir [INTEGRATION.md](docs/INTEGRATION.md).
 Sur B, d'abord :
 
 ```sh
-python receiver.py --mode ethernet --duration 90 --run-id ethernet_baseline
+python receiver.py --mode ethernet --source webcam --duration 90 --run-id ethernet_baseline
 ```
 
 Sur A :
@@ -130,6 +139,7 @@ Exécuter `python sender.py --help` et `python receiver.py --help` pour les opti
 - [GStreamer x264enc](https://gstreamer.freedesktop.org/documentation/x264/index.html)
 - [GStreamer rtph264pay](https://gstreamer.freedesktop.org/documentation/rtp/rtph264pay.html)
 - [GStreamer identity](https://gstreamer.freedesktop.org/documentation/coreelements/identity.html)
+- [GStreamer pour Python](https://pypi.org/project/gstreamer-bundle/1.28.9/)
 - [PyGObject](https://pygobject.gnome.org/getting_started.html)
 - [OpenCV](https://docs.opencv.org/) · [NumPy](https://numpy.org/doc/) · [Matplotlib](https://matplotlib.org/stable/)
 - Sujet officiel CM 2026/2027, TP4 JPEG, TP5 mouvement et TP6 résidu.

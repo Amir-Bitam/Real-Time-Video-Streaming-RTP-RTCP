@@ -42,7 +42,7 @@
 | Pas de vidéo | démarrer B d'abord, plugin/codec, caps RTP, port 5000, SPS/PPS |
 | Pas de RR | session rtpbin, ports 5001 et 5005, caps RTCP, attendre rapports |
 | Image figée après perte | comparer durée de récupération/GOP ; tester perte 0 |
-| gst-launch absent | installation, PATH de l'environnement |
+| Échec du chargement de GStreamer | vérifier le Python du venv et le bundle Windows dans [le guide](INSTALLATION.md) |
 | GI absent | Python sélectionné dans l'environnement compatible |
 | Address already in use | ancien processus sur le même port local |
 | FPS bas | commencer 320×240, source test, relever CPU et config réelle |

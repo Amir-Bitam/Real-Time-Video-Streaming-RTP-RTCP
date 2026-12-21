@@ -10,14 +10,14 @@ def load_gst():
         import gi
         gi.require_version("Gst", "1.0")
         from gi.repository import Gst, GLib
-    except (ImportError, ValueError) as exc:
-        raise RuntimeError("GStreamer/PyGObject absent. Voir docs/INSTALLATION.md.") from exc
+    except (ImportError, ValueError, OSError) as exc:
+        raise RuntimeError(f"Chargement de GStreamer impossible ({exc}). Voir docs/INSTALLATION.md.") from exc
     Gst.init(None)
     return Gst, GLib
 
 
-def run_pipeline(description: str, settings: Settings, role: str, prepare_metrics):
-    """prepare_metrics(pipeline, Gst) -> sample(interval_s) -> dict métriques."""
+def run_pipeline(description: str, settings: Settings, role: str, prepare_metrics=None):
+    """Sans callback de mesure, le pair de référence ne crée aucun CSV."""
     Gst, GLib = load_gst()
     pipeline = Gst.parse_launch(description)
     loop = GLib.MainLoop()
@@ -38,9 +38,10 @@ def run_pipeline(description: str, settings: Settings, role: str, prepare_metric
 
     handler = bus.connect("message", on_message)
     try:
-        sample = prepare_metrics(pipeline, Gst)
-        log = MetricsLog(settings, role)
-        print(f"Résultats : {log.path}")
+        if prepare_metrics is not None:
+            sample = prepare_metrics(pipeline, Gst)
+            log = MetricsLog(settings, role)
+            print(f"Résultats : {log.path}")
         start = previous = time.monotonic()
 
         def on_sample():
@@ -60,7 +61,8 @@ def run_pipeline(description: str, settings: Settings, role: str, prepare_metric
             loop.quit()
             return True
 
-        sources.append(GLib.timeout_add_seconds(SAMPLE_SECONDS, on_sample))
+        if log is not None:
+            sources.append(GLib.timeout_add_seconds(SAMPLE_SECONDS, on_sample))
         if settings.duration:
             sources.append(GLib.timeout_add(settings.duration * 1000, stop))
         if pipeline.set_state(Gst.State.PLAYING) == Gst.StateChangeReturn.FAILURE:

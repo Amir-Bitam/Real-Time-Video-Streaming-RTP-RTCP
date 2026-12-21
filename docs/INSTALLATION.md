@@ -1,64 +1,114 @@
-# Installation commune — à faire le premier jour
+# Installer et vérifier le projet
 
-Les deux membres utilisent une version compatible de GStreamer 1.x
-et les mêmes éléments : x264enc, rtph264pay, rtpbin, rtph264depay,
-avdec_h264. Ne mélangez pas l'installation GStreamer MSVC avec le
-Python UCRT64 de MSYS2. Notez les versions réelles des deux postes.
+## Windows x64 avec Python 3.12 et PowerShell
 
-## Windows 64 bits (proposition : MSYS2 UCRT64)
+Chaque membre installe sa propre copie du projet. Décompressez l'archive,
+ouvrez le dossier qui contient `requirements.txt` dans VS Code et lancez
+PowerShell dans ce dossier. Utilisez le Python 3.12 x64 standard de
+[python.org](https://www.python.org/downloads/windows/).
 
-1. Installer MSYS2 depuis https://www.msys2.org/ et ouvrir le terminal
-   **MSYS2 UCRT64**, pas le terminal MSYS ni PowerShell pour les commandes pacman.
-2. Mettre à jour avec `pacman -Syu`. Si MSYS2 demande de fermer la fenêtre,
-   la rouvrir et relancer la mise à jour jusqu'à ce qu'elle soit terminée.
-3. Installer les paquets de base dans ce même terminal :
+### 1. Créer l’environnement et installer les dépendances
 
-```sh
-pacman -S --needed mingw-w64-ucrt-x86_64-python mingw-w64-ucrt-x86_64-python-gobject mingw-w64-ucrt-x86_64-gstreamer mingw-w64-ucrt-x86_64-gst-plugins-base mingw-w64-ucrt-x86_64-gst-plugins-good mingw-w64-ucrt-x86_64-gst-plugins-bad mingw-w64-ucrt-x86_64-gst-plugins-ugly mingw-w64-ucrt-x86_64-gst-libav mingw-w64-ucrt-x86_64-gst-python
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
 ```
 
-Pour l'analyse (optionnelle pour le streaming) :
+Si `py` est introuvable, vérifiez `python --version`. Si le résultat est
+Python 3.12, utilisez `python -m venv .venv` pour la première commande.
+Si vous aviez déjà un environnement créé avec un autre Python, conservez-le
+à part et créez un environnement vierge pour ce projet.
 
-```sh
-pacman -S --needed mingw-w64-ucrt-x86_64-python-numpy mingw-w64-ucrt-x86_64-python-opencv mingw-w64-ucrt-x86_64-python-matplotlib
+Sous Windows, le fichier de dépendances installe le paquet officiel
+`gstreamer-bundle==1.28.9` avec l'interface Python `gi` et les plugins.
+Les deux postes partagent ainsi la même version de GStreamer. NumPy, OpenCV
+et Matplotlib servent aux analyses. MSYS2 et l'installateur système de
+GStreamer sont facultatifs pour cette méthode. Conservez vos autres
+installations séparées. Évitez de mélanger leurs DLL et plugins dans le
+même terminal.
+
+### 2. Sélectionner Python dans VS Code
+
+Ouvrez la palette avec Ctrl+Maj+P, choisissez **Python: Select Interpreter**
+puis `.venv\Scripts\python.exe` dans le dossier du projet. Ouvrez un nouveau
+terminal. Les exemples Windows ci-dessous utilisent le chemin explicite de
+Python. Ils fonctionnent aussi si PowerShell bloque l'activation du venv.
+
+### 3. Contrôler le démarrage
+
+```powershell
+.\.venv\Scripts\python.exe check_env.py
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Si un nom de paquet change, vérifier avec `pacman -Ss <nom>` et la
-documentation MSYS2. Ces dépendances se gèrent avec pacman, pas pip.
-Dans VS Code, sélectionner le Python de UCRT64, typiquement
-`C:\msys64\ucrt64\bin\python.exe`, et garder l'environnement UCRT64
-pour exécuter le projet. Si la caméra ne s'ouvre pas, tester d'abord
-la mire et vérifier les permissions caméra et le plugin de capture.
+Le diagnostic affiche le chemin du Python, la version de GStreamer,
+les plugins manquants et l'état des modules d'analyse. Il construit
+les deux pipelines sans lancer la caméra ni envoyer de trafic. Le code
+de sortie vaut 1 si GStreamer ou un composant de streaming manque.
+Un module d'analyse manquant déclenche un avertissement. Les tests unitaires
+vérifient le contrat et le démarrage simulé. Passez ensuite à l'essai vidéo.
 
-## Ubuntu / Debian
+### 4. Tester la mire sur un seul PC
+
+Dans deux terminaux ouverts à la racine du projet, lancez d'abord le
+récepteur puis, dans les quelques secondes qui suivent, l'émetteur.
+
+**Terminal 1 — réception**
+
+```powershell
+.\.venv\Scripts\python.exe reference_peer.py receiver --duration 40
+```
+
+**Terminal 2 — émission**
+
+```powershell
+.\.venv\Scripts\python.exe reference_peer.py sender --duration 20
+```
+
+Une balle en mouvement doit apparaître dans une fenêtre pendant l'envoi.
+Chaque membre peut réaliser ce test seul. Les programmes de référence
+fonctionnent indépendamment des TODO de `sender.py` et `receiver.py`.
+Ils utilisent l'API Python de GStreamer et n'ont besoin d'aucun exécutable
+GStreamer dans le PATH. Pour confirmer les rapports SR et RR, voir
+[le guide d’intégration](INTEGRATION.md). L'image seule valide le chemin vidéo.
+
+### Dépannage rapide
+
+| Symptôme | Action |
+|---|---|
+| `No matching distribution` | Vérifier Python 3.12 x64 standard et la version de pip. Relancer la commande d'installation dans le venv. |
+| `No module named gi` | Comparer l'interpréteur de VS Code à celui indiqué par le diagnostic. Vérifier le bundle avec `.\.venv\Scripts\python.exe -m pip show gstreamer-bundle`. |
+| DLL ou plugin introuvable | Ouvrir un PowerShell standard sans variables personnalisées GST_PLUGIN_PATH ou GI_TYPELIB_PATH héritées. Vérifier le venv avec `pip check` via son Python. |
+| `x264enc`, `avdec_h264` ou `rtpbin` absent | Vérifier le bundle complet dans un venv propre. Conserver la sortie de `check_env.py` si l'erreur persiste. |
+| Pas de fenêtre | Démarrer B avant A, retirer `--headless`, vérifier que les deux terminaux visent le même dossier et fermer les anciens pairs. |
+
+Si vous utilisez déjà une installation fonctionnelle, vous pouvez la garder
+et vérifier les deux pipelines avec `check_env.py`. Ne versionnez pas le dossier
+`.venv`. Il est exclu par le fichier `.gitignore`.
+
+## Ubuntu et Debian
+
+Le bundle pip Windows est ignoré sous Linux. Utilisez les paquets de votre
+distribution pour GStreamer et son interface Python.
 
 ```sh
 sudo apt update
-sudo apt install python3 python3-gi python3-gst-1.0 gir1.2-gstreamer-1.0 gstreamer1.0-tools gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly gstreamer1.0-libav
+sudo apt install python3 python3-venv python3-gi python3-gst-1.0 gir1.2-gstreamer-1.0 gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly gstreamer1.0-libav gstreamer1.0-x
 sudo apt install python3-numpy python3-opencv python3-matplotlib
+/usr/bin/python3 check_env.py
+/usr/bin/python3 -m unittest discover -s tests -v
 ```
 
-Utiliser le Python système (`python3` au lieu de `python` dans les exemples).
-Si vous choisissez un venv, le créer avec le Python système et
-`--system-site-packages` pour conserver gi. N'installez pas gi avec pip
-au hasard. Dans le venv uniquement, les dépendances d'analyse peuvent
-être installées avec `python -m pip install -r requirements.txt`.
+Pour les deux commandes de la mire, remplacez le chemin Windows par
+`/usr/bin/python3`. Si vous souhaitez isoler les dépendances Python, utilisez
+`/usr/bin/python3 -m venv --system-site-packages .venv` afin de garder l'accès
+aux modules système, puis lancez les scripts avec `.venv/bin/python`.
 
-## Vérification
+## Références
 
-```sh
-python check_env.py
-python -m unittest discover -s tests -v
-python reference_peer.py sender --print-only
-python reference_peer.py receiver --print-only
-```
-
-Puis démarrer le récepteur de référence et l'émetteur de référence
-dans deux terminaux selon le README. Si une installation échoue,
-résoudre le problème dès J1 ; ne pas repousser à l'intégration Ethernet.
-Installer Wireshark depuis https://www.wireshark.org/ pour les captures
-autorisées sur votre propre liaison de test.
-
-Sources d'installation : https://pygobject.gnome.org/getting_started.html ,
-https://gstreamer.freedesktop.org/download/ et https://packages.msys2.org/ .
-Les instructions Windows/Linux sont proposées, pas validées sur vos PC.
+- [GStreamer pour Windows et installation avec pip](https://gstreamer.freedesktop.org/download/)
+- [Distribution Python officielle de GStreamer 1.28.9](https://pypi.org/project/gstreamer-bundle/1.28.9/)
+- [Documentation PyGObject](https://pygobject.gnome.org/getting_started.html)
+- [Wireshark pour la vérification sur Ethernet](https://www.wireshark.org/)

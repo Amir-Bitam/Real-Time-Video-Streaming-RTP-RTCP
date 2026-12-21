@@ -1,11 +1,10 @@
 """Outil de test indépendant (pas le code étudiant à remettre).
-Lance le pair de référence GStreamer par CLI, même sans PyGObject.
+Utilise le même interpréteur et les mêmes plugins que les scripts du binôme.
 Architecture adaptée de la documentation officielle rtpbin.
 """
-import shlex
-import shutil
-import subprocess
 import sys
+
+from gst_common import run_pipeline
 
 from config import (
     B_FRAMES, PAYLOAD_TYPE, RTP_CAPS, RTP_MTU, RTP_PORT, RTCP_CAPS,
@@ -56,19 +55,13 @@ def main(argv=None):
     print(desc, flush=True)
     if print_only:
         return 0
-    executable = shutil.which("gst-launch-1.0")
-    if executable is None:
-        print("gst-launch-1.0 introuvable. Voir docs/INSTALLATION.md.", file=sys.stderr)
-        return 1
     try:
-        return subprocess.run([executable, "-e", *shlex.split(desc)],
-                              timeout=settings.duration or None, check=False).returncode
-    except subprocess.TimeoutExpired:
-        print("Durée atteinte. Pair de référence arrêté.")
-        return 0
-    except KeyboardInterrupt:
-        print("Pair de référence arrêté.")
-        return 0
+        run_pipeline(desc, settings, role)
+    except Exception as exc:
+        print(f"Échec du pair {role} — {exc}", file=sys.stderr)
+        print("Vérifier python check_env.py et docs/INSTALLATION.md.", file=sys.stderr)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
