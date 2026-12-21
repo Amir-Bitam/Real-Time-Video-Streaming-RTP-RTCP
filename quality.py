@@ -1,15 +1,35 @@
-"""MEMBRE A — analyse facultative de qualité sur images réellement appariées."""
+"""MEMBRE A — comparer la même image avant et après compression."""
 import argparse
+from pathlib import Path
+
+import cv2
+import numpy as np
 
 
 def compare_images(original_path, decoded_path):
-    """TODO A5 : charger les deux images avec cv2.imread.
-    Vérifier dimensions et appariement temporel AVANT comparaison.
-    Convertir en float avant soustraction (éviter overflow uint8).
-    Calculer MSE puis PSNR (inf si MSE=0). Renvoyer (mse, psnr_db).
-    Ne pas utiliser deux frames webcam prises à des instants différents.
+    """MSE et PSNR sur les trois canaux BGR 8 bits, sans redimensionnement.
+
+    Vérifier soi-même que les deux images correspondent au même instant.
+    Les noms de fichiers ne garantissent pas cet appariement.
     """
-    raise NotImplementedError("A5 : MSE et PSNR")
+    images = []
+    for path in (original_path, decoded_path):
+        if not Path(path).is_file():
+            raise FileNotFoundError(f"Image introuvable : {path}")
+        image = cv2.imread(str(path), cv2.IMREAD_COLOR)
+        if image is None:
+            raise ValueError(f"Image illisible : {path}")
+        images.append(image)
+
+    original, decoded = images
+    if original.shape != decoded.shape:
+        raise ValueError("Les deux images doivent avoir les mêmes dimensions.")
+
+    # En uint8, une différence négative provoquerait un débordement.
+    difference = original.astype(np.float64) - decoded.astype(np.float64)
+    mse = float(np.mean(difference ** 2))
+    psnr = float("inf") if mse == 0 else float(10 * np.log10(255 ** 2 / mse))
+    return mse, psnr
 
 
 def main():
@@ -20,8 +40,8 @@ def main():
     try:
         mse, psnr = compare_images(a.original, a.decoded)
         print("MSE :", mse, "| PSNR (dB) :", psnr)
-    except NotImplementedError as exc:
-        raise SystemExit(f"Squelette non terminé : {exc}")
+    except (OSError, ValueError) as exc:
+        p.error(str(exc))
 
 
 if __name__ == "__main__":
